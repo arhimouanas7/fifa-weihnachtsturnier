@@ -1,6 +1,10 @@
 // Gemeinsame Darstellung für Spielerseite und Adminbereich.
-import { formatFor, drawSchedule } from './schedule.js';
+import { formatFor, drawSchedule, playOrder, nowAndNext } from './schedule.js';
 import { computeStandings } from './standings.js';
+import { STATION_NAMES } from './config.js';
+
+export const stationName = (station, stations) => (stations === 2 ? STATION_NAMES[station - 1] : 'Konsole');
+const orderKey = (m) => `${m.stage}|${m.round}|${m.slot}`;
 
 export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -58,6 +62,12 @@ export function renderSchedule(players, matches, options = {}) {
   const byId = playerMap(players);
   const league = matches.filter((m) => m.stage === 'league');
   if (!league.length) return '';
+  const stations = options.stations || 1;
+  const numbers = new Map(playOrder(matches, stations).map((m) => [orderKey(m), m]));
+  const label = (m) => {
+    const o = numbers.get(orderKey(m));
+    return `<div class="match-no">Spiel ${o.no}${stations === 2 ? ` · ${esc(stationName(o.station, 2))}` : ''}</div>`;
+  };
   const rounds = [...new Set(league.map((m) => m.round))].sort((a, b) => a - b);
   return rounds
     .map((r) => {
@@ -71,6 +81,7 @@ export function renderSchedule(players, matches, options = {}) {
         ${games
           .map(
             (m) => `
+          ${label(m)}
           <div class="match ${m.home_goals != null ? 'played' : ''}">
             <div class="side home">${nameCell(byId.get(m.home_id))}</div>
             ${options.resultForm ? options.resultForm(m) : score(m)}
@@ -147,4 +158,105 @@ export function renderBracket(players, matches, options = {}) {
       ${box('Halbfinale 2', sf[1], placeholder[1])}
       ${box('Finale', final, ['Sieger HF 1', 'Sieger HF 2'])}
     </div>`;
+}
+
+const STAGE_LABEL = { sf: (m) => `Halbfinale ${m.slot}`, final: () => 'Finale' };
+
+/**
+ * "Jetzt dran" und "Als Nächstes".
+ * options.big: große Beamer-Darstellung mit Timer
+ * options.controls(match): Admin-Knöpfe/Formular unter dem aktuellen Spiel
+ */
+export function renderNowNext(players, matches, settings, options = {}) {
+  const byId = playerMap(players);
+  const stations = settings.stations || 1;
+  const { current, next } = nowAndNext(matches, stations, options.nextCount ?? 4);
+  const phase = settings.phase;
+
+  if (!matches.length) {
+    return '<p class="muted">Noch nicht ausgelost.</p>';
+  }
+  if (!current.length) {
+    if (phase === 'league') {
+      return '<div class="now-empty">Ligaphase beendet!<br><small>Gleich geht es mit dem Halbfinale weiter.</small></div>';
+    }
+    return '<div class="now-empty">Alle Spiele gespielt 🏆</div>';
+  }
+
+  const title = (m) => (m.stage === 'league' ? `Spiel ${m.no}` : `${STAGE_LABEL[m.stage](m)} · Spiel ${m.no}`);
+  const person = (id, fallback) => {
+    const p = byId.get(id);
+    return p
+      ? `<div class="np-name">${esc(p.name)}</div><div class="np-team">${esc(p.team)}</div>`
+      : `<div class="np-name muted">${esc(fallback)}</div>`;
+  };
+
+  // Warnung, falls bei 2 Konsolen derselbe Spieler gleichzeitig dran wäre.
+  let clash = '';
+  if (current.length === 2) {
+    const a = [current[0].home_id, current[0].away_id];
+    const both = [current[1].home_id, current[1].away_id].filter((p) => p && a.includes(p));
+    if (both.length) {
+      clash = `<div class="msg error">⚠ ${both.map((p) => esc(byId.get(p)?.name)).join(', ')} ist auf beiden Konsolen dran. Erst ein Spiel beenden.</div>`;
+    }
+  }
+
+  const nowCards = current
+    .map(
+      (m) => `
+      <div class="now-card">
+        <div class="now-head">
+          <span>${stations === 2 ? `📺 ${esc(stationName(m.station, 2))} · ` : ''}${title(m)}</span>
+          ${options.big ? `<span class="timer" data-started="${m.started_at || ''}" data-minutes="${settings.match_minutes || 5}"></span>` : ''}
+        </div>
+        <div class="now-match">
+          <div class="np home">${person(m.home_id, 'Sieger HF 1')}</div>
+          <div class="vs">VS</div>
+          <div class="np away">${person(m.away_id, 'Sieger HF 2')}</div>
+        </div>
+        ${options.controls ? options.controls(m) : ''}
+      </div>`,
+    )
+    .join('');
+
+  const nextList = next.length
+    ? `<h3 class="next-title">Als Nächstes – macht euch bereit</h3>
+       <div class="next-list">
+       ${next
+         .map((m) => {
+           const h = byId.get(m.home_id);
+           const a = byId.get(m.away_id);
+           return `<div class="next-item">
+             <span class="next-no">${m.stage === 'league' ? m.no : esc(STAGE_LABEL[m.stage](m))}</span>
+             <span class="next-names">${h ? esc(h.name) : 'offen'} <small>${h ? esc(h.team) : ''}</small>
+               <b>vs</b> ${a ? esc(a.name) : 'offen'} <small>${a ? esc(a.team) : ''}</small></span>
+             ${stations === 2 ? `<span class="next-st">${esc(stationName(m.station, 2))}</span>` : ''}
+           </div>`;
+         })
+         .join('')}
+       </div>`
+    : '';
+
+  return `${clash}<div class="now-grid s${current.length}">${nowCards}</div>${nextList}`;
+}
+
+/** Aktualisiert alle Timer im Dokument (jede Sekunde aufrufen). */
+export function tickTimers(root = document) {
+  root.querySelectorAll('.timer').forEach((el) => {
+    const started = el.dataset.started;
+    const total = Number(el.dataset.minutes || 5) * 60;
+    if (!started) {
+      el.textContent = `⏱ ${Math.floor(total / 60)}:00`;
+      el.className = 'timer idle';
+      return;
+    }
+    const left = Math.round(total - (Date.now() - Date.parse(started)) / 1000);
+    if (left <= 0) {
+      el.textContent = '⏱ Zeit um!';
+      el.className = 'timer over';
+    } else {
+      el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      el.className = left <= 60 ? 'timer last' : 'timer running';
+    }
+  });
 }

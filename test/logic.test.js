@@ -104,3 +104,66 @@ test('leagueFinished', () => {
   assert.equal(leagueFinished([M('a', 'b', 1, 0), M('c', 'd', null, null)]), false);
   assert.equal(leagueFinished([]), false);
 });
+
+import { playOrder, nowAndNext } from '../js/schedule.js';
+
+const toRows = (ms) => ms.map((m, i) => ({
+  id: `m${i}`, stage: 'league', round: m.round, slot: m.slot, home_id: m.home, away_id: m.away, home_goals: null,
+}));
+
+test('Reihenfolge: niemand spielt zwei Spiele direkt hintereinander (8 bis 24 Spieler)', () => {
+  for (let n = 8; n <= 24; n++) {
+    for (let run = 0; run < 100; run++) {
+      const order = playOrder(toRows(drawSchedule(ids(n))));
+      for (let i = 1; i < order.length; i++) {
+        const a = [order[i - 1].home_id, order[i - 1].away_id];
+        const b = [order[i].home_id, order[i].away_id];
+        assert.ok(!a.some((p) => b.includes(p)), `n=${n} Spiel ${i} und ${i + 1}`);
+      }
+    }
+  }
+});
+
+test('Reihenfolge: bei 2 Konsolen nie derselbe Spieler gleichzeitig (8 bis 24 Spieler)', () => {
+  for (let n = 8; n <= 24; n++) {
+    for (let run = 0; run < 100; run++) {
+      const order = playOrder(toRows(drawSchedule(ids(n))), 2);
+      for (let i = 0; i + 1 < order.length; i += 2) {
+        const a = [order[i].home_id, order[i].away_id];
+        const b = [order[i + 1].home_id, order[i + 1].away_id];
+        assert.ok(!a.some((p) => b.includes(p)), `n=${n} Spiele ${i + 1}/${i + 2}`);
+        assert.equal(order[i].station, 1);
+        assert.equal(order[i + 1].station, 2);
+      }
+    }
+  }
+});
+
+test('nowAndNext: 1 Konsole', () => {
+  const rows = toRows(drawSchedule(ids(20)));
+  const order = playOrder(rows);
+  rows.find((r) => r.id === order[0].id).home_goals = 1;
+  const { current, next } = nowAndNext(rows, 1, 3);
+  assert.equal(current.length, 1);
+  assert.equal(current[0].no, 2);
+  assert.deepEqual(next.map((m) => m.no), [3, 4, 5]);
+});
+
+test('nowAndNext: 2 Konsolen, eine Konsole schneller', () => {
+  const rows = toRows(drawSchedule(ids(20)));
+  const order = playOrder(rows, 2);
+  for (const no of [1, 3]) rows.find((r) => r.id === order[no - 1].id).home_goals = 0;
+  const { current, next } = nowAndNext(rows, 2, 3);
+  assert.deepEqual(current.map((m) => [m.no, m.station]), [[5, 1], [2, 2]]);
+  assert.deepEqual(next.map((m) => m.no), [4, 6, 7]);
+});
+
+test('playOrder: K.-o.-Spiele nach der Liga', () => {
+  const rows = [
+    { id: 'f', stage: 'final', round: 1, slot: 1 },
+    { id: 's2', stage: 'sf', round: 1, slot: 2 },
+    { id: 'l', stage: 'league', round: 3, slot: 10 },
+    { id: 's1', stage: 'sf', round: 1, slot: 1 },
+  ];
+  assert.deepEqual(playOrder(rows).map((m) => m.id), ['l', 's1', 's2', 'f']);
+});

@@ -2,6 +2,7 @@ import { loadState, rpc } from './api.js';
 import { LEAGUES, ALL_TEAMS } from './teams.js';
 import {
   esc, PHASE_LABEL, renderFormat, renderSchedule, renderExampleSchedule, renderStandings, renderBracket,
+  renderNowNext,
 } from './render.js';
 
 const $ = (id) => document.getElementById(id);
@@ -163,8 +164,11 @@ function render() {
   // Spielplan
   const league = matches.filter((m) => m.stage === 'league');
   if (league.length) {
-    $('schedule').innerHTML = renderSchedule(players, matches);
+    $('now').hidden = false;
+    $('now-body').innerHTML = renderNowNext(players, matches, settings, { nextCount: 4 });
+    $('schedule').innerHTML = renderSchedule(players, matches, { stations: settings.stations });
   } else {
+    $('now').hidden = true;
     const n = Math.max(players.length, 4);
     if (exampleCache.count !== n) exampleCache = { count: n, html: renderExampleSchedule(n) };
     $('schedule').innerHTML = `

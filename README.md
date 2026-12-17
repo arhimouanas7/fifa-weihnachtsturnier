@@ -3,7 +3,14 @@
 Kleine Web-App für das FIFA-Weihnachtsturnier (Ligaphase mit gemeinsamer Tabelle, danach Halbfinale und Finale).
 
 - **Spielerseite:** `index.html`: Anmeldung (Name + Mannschaft), Spielplan, Tabelle, Finalrunde, Ablauf
-- **Adminbereich:** `admin.html`: Passwortschutz, Link/QR-Code, Spieler verwalten, Anmeldung schließen, Auslosung, Ergebnisse, Finalrunde
+- **Adminbereich:** `admin.html`: Passwortschutz, Link/QR-Code, Spieler verwalten, Anmeldung schließen, Auslosung, Ergebnisse, Finalrunde, Konsolen (1 oder 2), Anpfiff-Timer
+- **Beamer-Ansicht:** `live.html`: groß, wer jetzt spielt, wer als Nächstes dran ist, Timer, Tabelle
+
+## Spielreihenfolge
+
+- Alle Spiele haben eine feste Nummer (Spieltag für Spieltag, danach Halbfinale 1, 2, Finale)
+- Die Auslosung ordnet die Spiele so, dass niemand zwei Spiele direkt hintereinander hat
+- 2 Konsolen: ungerade Spielnummern auf Konsole 1 (Beamer), gerade auf Konsole 2 (Fernseher). Namen in `js/config.js`
 
 ## Regeln
 
@@ -17,7 +24,7 @@ Kleine Web-App für das FIFA-Weihnachtsturnier (Ligaphase mit gemeinsamer Tabell
 ## Technik
 
 - Statische Seiten (HTML/CSS/JavaScript, keine Build-Schritte), gehostet auf GitHub Pages
-- Daten in Supabase (Gratis-Tarif). Schema: `supabase/schema.sql`
+- Daten in Supabase (Gratis-Tarif). Schema: `supabase/schema.sql`, danach `supabase/migration-02-live.sql`
 - Die Website liest nur und meldet Spieler an. Alle Admin-Aktionen laufen über Datenbankfunktionen, die das Admin-Passwort prüfen
 - QR-Code: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), lokal in `js/vendor/`
 

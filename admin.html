@@ -29,7 +29,7 @@
     </div>
 
     <div id="admin" hidden>
-      <nav class="tabs" id="tabs" style="margin:-14px -12px 14px">
+      <nav class="tabs" id="tabs" style="margin:0 -12px 14px">
         <button data-tab="start">Start</button>
         <button data-tab="spieler">Spieler</button>
         <button data-tab="auslosung">Auslosung</button>
@@ -50,6 +50,15 @@
             <button class="btn" id="share-btn" type="button">Link teilen</button>
             <button class="btn secondary" id="copy-btn" type="button">Link kopieren</button>
           </div>
+        </div>
+        <div class="card">
+          <h2>Konsolen</h2>
+          <p class="muted small">Wie viele Spiele laufen gleichzeitig? Kann jederzeit umgestellt werden.</p>
+          <div class="row" id="stations">
+            <button class="btn secondary" type="button" data-stations="1">1 Konsole</button>
+            <button class="btn secondary" type="button" data-stations="2">2 Konsolen</button>
+          </div>
+          <button class="btn secondary" id="live-btn" type="button">📺 Beamer-Ansicht öffnen</button>
         </div>
         <div class="card">
           <h2>Anmeldung</h2>
@@ -84,6 +93,10 @@
 
       <!-- Ergebnisse -->
       <section data-panel="ergebnisse" hidden>
+        <div class="card" id="now-card">
+          <h2>Jetzt dran</h2>
+          <div id="now"></div>
+        </div>
         <div class="card">
           <h2>Ergebnisse Ligaphase</h2>
           <div id="results"></div>
@@ -107,7 +120,7 @@
     </div>
   </main>
 
-  <footer><a href="./">Zur Spielerseite</a></footer>
+  <footer><a href="./">Zur Spielerseite</a> · <a href="live.html">Beamer-Ansicht</a></footer>
 
   <script src="js/vendor/qrcode.js"></script>
   <script type="module" src="js/admin.js"></script>

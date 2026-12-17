@@ -3,7 +3,7 @@ import { ALL_TEAMS } from './teams.js';
 import { drawSchedule, formatFor } from './schedule.js';
 import { computeStandings, leagueFinished } from './standings.js';
 import {
-  esc, PHASE_LABEL, renderSchedule, renderStandings, renderBracket, playerMap,
+  esc, PHASE_LABEL, renderSchedule, renderStandings, renderBracket, playerMap, renderNowNext, tickTimers,
 } from './render.js';
 
 const $ = (id) => document.getElementById(id);
@@ -107,7 +107,17 @@ function renderStart() {
   btn.className = `btn ${open ? 'danger' : ''}`;
   btn.disabled = !phaseOk;
   if (!phaseOk) btn.textContent = 'Turnier läuft (Anmeldung geschlossen)';
+  document.querySelectorAll('#stations button').forEach((b) => {
+    b.className = `btn ${Number(b.dataset.stations) === settings.stations ? '' : 'secondary'}`;
+  });
 }
+
+$('stations').addEventListener('click', async (e) => {
+  const n = Number(e.target.dataset.stations);
+  if (!n || n === state.settings.stations) return;
+  await act('turnier_admin_set_stations', { p_stations: n }, n === 2 ? '2 Konsolen: Es laufen immer 2 Spiele gleichzeitig.' : '1 Konsole: Spiel für Spiel.');
+});
+$('live-btn').addEventListener('click', () => window.open('live.html', '_blank'));
 
 $('reg-toggle').addEventListener('click', async () => {
   const open = state.settings.registration_open;
@@ -346,8 +356,34 @@ function renderResults() {
     ${locked
       ? '<div class="msg ok">Ligaphase abgeschlossen. Zum Korrigieren unter „Finalrunde“ die Finalrunde zurücksetzen.</div>'
       : `<p class="muted">${open ? `Noch ${open} von ${league.length} Spielen offen.` : 'Alle Spiele eingetragen! Weiter unter „Finalrunde“.'}</p>`}
-    ${renderSchedule(players, matches, { resultForm: (m) => resultForm(m, { locked }) })}`;
+    ${renderSchedule(players, matches, { stations: settings.stations, resultForm: (m) => resultForm(m, { locked }) })}`;
 }
+
+function renderNow() {
+  const { players, matches, settings } = state;
+  $('now-card').hidden = settings.phase === 'registration';
+  if (settings.phase === 'registration') return;
+  $('now').innerHTML = renderNowNext(players, matches, settings, {
+    big: true,
+    nextCount: 3,
+    controls: (m) => {
+      if (!m.home_id || !m.away_id) return '<p class="muted small" style="text-align:center">Wartet auf die Halbfinal-Sieger.</p>';
+      return `<div class="now-controls">
+          <button class="btn small ${m.started_at ? 'secondary' : ''}" data-start="${m.id}" data-on="${m.started_at ? '0' : '1'}">
+            ${m.started_at ? '⏱ Timer zurücksetzen' : '▶ Anpfiff (Timer starten)'}</button>
+        </div>
+        ${resultForm(m, { ko: m.stage !== 'league' })}`;
+    },
+  });
+  tickTimers($('now'));
+}
+$('now').addEventListener('submit', onResultSubmit);
+$('now').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-start]');
+  if (!btn) return;
+  await act('turnier_admin_start_match', { p_match: btn.dataset.start, p_start: btn.dataset.on === '1' });
+});
+setInterval(() => tickTimers($('now')), 1000);
 
 // ---------- Finalrunde ----------
 function renderKo() {
@@ -398,6 +434,7 @@ function render() {
   renderPlayers();
   renderDraw();
   renderResults();
+  renderNow();
   $('standings').innerHTML = renderStandings(players, state.matches);
   renderKo();
 }

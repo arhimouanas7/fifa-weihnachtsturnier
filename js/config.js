@@ -4,3 +4,6 @@ export const SUPABASE_URL = 'https://ppvuhnmryxigpsluylcm.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_w8Yg3Ve9__aGF0a_lHrN7g_TvvNsM8C';
 
 export const TOURNAMENT_NAME = 'FIFA-Weihnachtsturnier';
+
+// Namen der Spielorte bei 2 Konsolen (bei 1 Konsole steht dort einfach "Konsole").
+export const STATION_NAMES = ['Beamer', 'Fernseher'];
