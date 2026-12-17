@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1b2a">
+  <meta name="robots" content="noindex">
+  <title>Admin · FIFA-Weihnachtsturnier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔒</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>🔒 Admin · <span>Weihnachtsturnier</span></h1>
+    <div class="status" id="status">Bitte anmelden</div>
+  </header>
+
+  <main>
+    <div id="global-msg" class="msg hidden"></div>
+
+    <!-- Login -->
+    <div class="card" id="login-card">
+      <h2>Admin-Login</h2>
+      <form id="login-form">
+        <label for="pw">Passwort</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit">Anmelden</button>
+      </form>
+    </div>
+
+    <div id="admin" hidden>
+      <nav class="tabs" id="tabs" style="margin:-14px -12px 14px">
+        <button data-tab="start">Start</button>
+        <button data-tab="spieler">Spieler</button>
+        <button data-tab="auslosung">Auslosung</button>
+        <button data-tab="ergebnisse">Ergebnisse</button>
+        <button data-tab="tabelle">Tabelle</button>
+        <button data-tab="finale">Finalrunde</button>
+      </nav>
+
+      <!-- Start: Link, QR, Anmeldung -->
+      <section data-panel="start">
+        <div class="card">
+          <h2>Link für die WhatsApp-Gruppe</h2>
+          <div class="qr">
+            <img id="qr" alt="QR-Code zur Turnierseite">
+            <div class="link-box" id="public-link"></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="share-btn" type="button">Link teilen</button>
+            <button class="btn secondary" id="copy-btn" type="button">Link kopieren</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Anmeldung</h2>
+          <p>Status: <span class="switch-state" id="reg-state"></span> · <span id="reg-count"></span></p>
+          <button class="btn" id="reg-toggle" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Spieler -->
+      <section data-panel="spieler" hidden>
+        <div class="card">
+          <h2>Spieler <span class="muted small" id="player-count"></span></h2>
+          <ul class="players" id="player-list"></ul>
+        </div>
+        <div class="card" id="add-card">
+          <h2>Spieler hinzufügen</h2>
+          <form id="add-form" autocomplete="off">
+            <label for="add-name">Name</label>
+            <input id="add-name" type="text" maxlength="30" required>
+            <label for="add-team">Mannschaft</label>
+            <input id="add-team" type="text" maxlength="40" list="team-options" required>
+            <datalist id="team-options"></datalist>
+            <button class="btn" type="submit">Hinzufügen</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Auslosung -->
+      <section data-panel="auslosung" hidden>
+        <div class="card" id="draw-card"></div>
+      </section>
+
+      <!-- Ergebnisse -->
+      <section data-panel="ergebnisse" hidden>
+        <div class="card">
+          <h2>Ergebnisse Ligaphase</h2>
+          <div id="results"></div>
+        </div>
+      </section>
+
+      <!-- Tabelle -->
+      <section data-panel="tabelle" hidden>
+        <div class="card">
+          <h2>Tabelle</h2>
+          <div id="standings"></div>
+        </div>
+      </section>
+
+      <!-- Finalrunde -->
+      <section data-panel="finale" hidden>
+        <div class="card" id="ko-card"></div>
+      </section>
+
+      <button class="btn secondary" id="logout-btn" type="button">Abmelden</button>
+    </div>
+  </main>
+
+  <footer><a href="./">Zur Spielerseite</a></footer>
+
+  <script src="js/vendor/qrcode.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

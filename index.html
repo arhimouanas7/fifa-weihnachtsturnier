@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1b2a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FIFA-Weihnachtsturnier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>⚽ FIFA-<span>Weihnachtsturnier</span> 🎄</h1>
+    <div class="status" id="status">Lädt …</div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="anmelden">Anmelden</button>
+    <button data-tab="spielplan">Spielplan</button>
+    <button data-tab="tabelle">Tabelle</button>
+    <button data-tab="finale">Finalrunde</button>
+    <button data-tab="ablauf">Ablauf</button>
+  </nav>
+
+  <main>
+    <div id="load-error" class="msg error hidden"></div>
+
+    <!-- Anmelden -->
+    <section data-panel="anmelden">
+      <div class="card" id="registered-card" hidden></div>
+
+      <div class="card" id="form-card">
+        <h2>Anmelden</h2>
+        <form id="register-form" autocomplete="off">
+          <label for="name">Dein Name</label>
+          <input id="name" type="text" maxlength="30" placeholder="z. B. Luca" required>
+
+          <label for="team-search">Deine Mannschaft</label>
+          <input id="team-search" type="search" placeholder="Team suchen, z. B. Bayern">
+          <div class="team-list" id="team-list"></div>
+          <div class="chosen" id="chosen">Noch keine Mannschaft gewählt.</div>
+
+          <button class="btn" type="submit" id="register-btn">Anmeldung bestätigen</button>
+          <div id="register-msg" class="msg hidden"></div>
+        </form>
+      </div>
+
+      <div class="card" id="closed-card" hidden>
+        <h2>Anmeldung geschlossen</h2>
+        <p class="muted">Die Anmeldung ist vorbei. Schau in den Spielplan.</p>
+      </div>
+
+      <div class="card">
+        <h2>Teilnehmer <span class="muted small" id="player-count"></span></h2>
+        <ul class="players" id="player-list"></ul>
+      </div>
+    </section>
+
+    <!-- Spielplan -->
+    <section data-panel="spielplan" hidden>
+      <div class="card">
+        <h2>Spielplan Ligaphase</h2>
+        <div id="schedule"></div>
+      </div>
+    </section>
+
+    <!-- Tabelle -->
+    <section data-panel="tabelle" hidden>
+      <div class="card">
+        <h2>Tabelle</h2>
+        <div id="standings"></div>
+      </div>
+    </section>
+
+    <!-- Finalrunde -->
+    <section data-panel="finale" hidden>
+      <div class="card">
+        <h2>Halbfinale &amp; Finale</h2>
+        <div id="bracket"></div>
+      </div>
+    </section>
+
+    <!-- Ablauf -->
+    <section data-panel="ablauf" hidden>
+      <div class="card">
+        <h2>So läuft das Turnier</h2>
+        <div id="format"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Aktualisiert sich automatisch · <a href="admin.html">Admin</a></footer>
+
+  <script type="module" src="js/public.js"></script>
+</body>
+</html>
