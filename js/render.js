@@ -1,7 +1,7 @@
 // Gemeinsame Darstellung für Spielerseite und Adminbereich.
 import { formatFor, drawSchedule, playOrder, nowAndNext } from './schedule.js';
 import { computeStandings } from './standings.js';
-import { STATION_NAMES, KO_TEAMS } from './config.js';
+import { STATION_NAMES, KO_TEAMS, SHOW_TIMER } from './config.js';
 
 export const stationName = (station, stations) => (stations === 2 ? STATION_NAMES[station - 1] : 'Konsole');
 const orderKey = (m) => `${m.stage}|${m.round}|${m.slot}`;
@@ -226,7 +226,7 @@ export function renderNowNext(players, matches, settings, options = {}) {
       <div class="now-card">
         <div class="now-head">
           <span>${stations === 2 ? `📺 ${esc(stationName(m.station, 2))} · ` : ''}${title(m)}</span>
-          ${options.big ? `<span class="timer" data-started="${m.started_at || ''}" data-minutes="${settings.match_minutes || 5}"></span>` : ''}
+          ${options.big && SHOW_TIMER ? `<span class="timer" data-started="${m.started_at || ''}" data-minutes="${settings.match_minutes || 5}"></span>` : ''}
         </div>
         <div class="now-match">
           <div class="np home">${person(m.home_id, koPlaceholder(m, 'home'))}</div>

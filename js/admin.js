@@ -1,6 +1,6 @@
 import { loadState, rpc } from './api.js';
 import { ALL_TEAMS } from './teams.js';
-import { KO_TEAMS } from './config.js';
+import { KO_TEAMS, SHOW_TIMER } from './config.js';
 import { drawSchedule, formatFor } from './schedule.js';
 import { computeStandings, leagueFinished } from './standings.js';
 import {
@@ -369,11 +369,13 @@ function renderNow() {
     nextCount: 3,
     controls: (m) => {
       if (!m.home_id || !m.away_id) return '<p class="muted small" style="text-align:center">Wartet auf die Halbfinal-Sieger.</p>';
-      return `<div class="now-controls">
+      const timerBtn = SHOW_TIMER
+        ? `<div class="now-controls">
           <button class="btn small ${m.started_at ? 'secondary' : ''}" data-start="${m.id}" data-on="${m.started_at ? '0' : '1'}">
             ${m.started_at ? '⏱ Timer zurücksetzen' : '▶ Anpfiff (Timer starten)'}</button>
-        </div>
-        ${resultForm(m, { ko: m.stage !== 'league' })}`;
+        </div>`
+        : '';
+      return `${timerBtn}${resultForm(m, { ko: m.stage !== 'league' })}`;
     },
   });
   tickTimers($('now'));

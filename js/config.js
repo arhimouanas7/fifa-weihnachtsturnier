@@ -10,3 +10,6 @@ export const STATION_NAMES = ['Beamer', 'Fernseher'];
 
 // Wie viele Spieler aus der Ligaphase in die Finalrunde kommen: 4 (Halbfinale) oder 8 (Viertelfinale).
 export const KO_TEAMS = 8;
+
+// 5-Minuten-Timer auf Beamer und Anpfiff-Knopf im Admin anzeigen.
+export const SHOW_TIMER = false;
