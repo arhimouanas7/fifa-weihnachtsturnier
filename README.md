@@ -19,12 +19,12 @@ Kleine Web-App für das FIFA-Weihnachtsturnier (Ligaphase mit gemeinsamer Tabell
 - Keine Begegnung doppelt, Gegner werden zufällig ausgelost
 - Sieg 3, Unentschieden 1, Niederlage 0
 - Bei Punktgleichheit: Tordifferenz, mehr Tore, direkter Vergleich, Los
-- Halbfinale 1. gegen 4. und 2. gegen 3., bei Remis Elfmeterschießen, dann Finale
+- Die besten 8 kommen weiter (`KO_TEAMS` in `js/config.js`): Viertelfinale 1.–8., 4.–5., 2.–7., 3.–6., dann Halbfinale und Finale. Bei Remis Elfmeterschießen
 
 ## Technik
 
 - Statische Seiten (HTML/CSS/JavaScript, keine Build-Schritte), gehostet auf GitHub Pages
-- Daten in Supabase (Gratis-Tarif). Schema: `supabase/schema.sql`, danach `supabase/migration-02-live.sql`
+- Daten in Supabase (Gratis-Tarif). Schema: `supabase/schema.sql`, danach `supabase/migration-02-live.sql` und `supabase/migration-03-viertelfinale.sql`
 - Die Website liest nur und meldet Spieler an. Alle Admin-Aktionen laufen über Datenbankfunktionen, die das Admin-Passwort prüfen
 - QR-Code: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), lokal in `js/vendor/`
 

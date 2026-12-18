@@ -1,5 +1,6 @@
 import { loadState, rpc } from './api.js';
 import { LEAGUES, ALL_TEAMS } from './teams.js';
+import { KO_TEAMS } from './config.js';
 import {
   esc, PHASE_LABEL, renderFormat, renderSchedule, renderExampleSchedule, renderStandings, renderBracket,
   renderNowNext,
@@ -183,7 +184,7 @@ function render() {
 
   // Finalrunde
   $('bracket').innerHTML = (phase === 'registration' || phase === 'league'
-    ? '<p class="muted">Nach der Ligaphase spielen die besten 4 um den Titel.</p>' : '')
+    ? `<p class="muted">Nach der Ligaphase spielen die besten ${KO_TEAMS} um den Titel.</p>` : '')
     + renderBracket(players, matches);
 
   // Ablauf

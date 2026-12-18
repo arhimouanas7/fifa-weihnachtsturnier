@@ -17,10 +17,11 @@ const MESSAGES = {
   RESULT_INVALID: 'Bitte beide Tore eintragen.',
   LEAGUE_LOCKED: 'Die Ligaphase ist abgeschlossen. Erst die K.-o.-Runde zurücksetzen, dann korrigieren.',
   NOT_READY: 'Die Gegner für dieses Spiel stehen noch nicht fest.',
+  NEXT_PLAYED: 'Das Halbfinale dazu ist schon eingetragen. Erst dieses Ergebnis löschen.',
   FINAL_PLAYED: 'Das Finale ist schon eingetragen. Erst das Finalergebnis löschen.',
   NEED_PENALTY_WINNER: 'Unentschieden: Bitte wählen, wer das Elfmeterschießen gewonnen hat.',
   LEAGUE_UNFINISHED: 'Es fehlen noch Ergebnisse in der Ligaphase.',
-  SEEDS_INVALID: 'Die Top 4 konnten nicht ermittelt werden.',
+  SEEDS_INVALID: 'Die Teilnehmer der Finalrunde konnten nicht ermittelt werden.',
   NOT_FOUND: 'Nicht gefunden. Bitte Seite neu laden.',
 };
 

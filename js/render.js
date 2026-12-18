@@ -1,7 +1,7 @@
 // Gemeinsame Darstellung für Spielerseite und Adminbereich.
 import { formatFor, drawSchedule, playOrder, nowAndNext } from './schedule.js';
 import { computeStandings } from './standings.js';
-import { STATION_NAMES } from './config.js';
+import { STATION_NAMES, KO_TEAMS } from './config.js';
 
 export const stationName = (station, stations) => (stations === 2 ? STATION_NAMES[station - 1] : 'Konsole');
 const orderKey = (m) => `${m.stage}|${m.round}|${m.slot}`;
@@ -50,8 +50,12 @@ export function renderFormat(count) {
         Gerade Spielerzahl: 3 Spiele pro Spieler. Ungerade Spielerzahl: 4 Spiele pro Spieler.</li>
       <li><b>Ligaphase:</b> Alle in einer gemeinsamen Tabelle. Sieg 3 Punkte, Unentschieden 1, Niederlage 0.
         Bei Punktgleichheit zählt: Tordifferenz, dann mehr Tore, dann direkter Vergleich, dann Los.</li>
-      <li><b>Halbfinale:</b> Die besten 4 kommen weiter: 1. gegen 4. und 2. gegen 3.
+      ${KO_TEAMS === 8
+        ? `<li><b>Viertelfinale:</b> Die besten 8 kommen weiter: 1. gegen 8., 4. gegen 5., 2. gegen 7., 3. gegen 6.
         Bei Unentschieden entscheidet Elfmeterschießen.</li>
+      <li><b>Halbfinale:</b> Sieger VF 1 gegen Sieger VF 2, Sieger VF 3 gegen Sieger VF 4.</li>`
+        : `<li><b>Halbfinale:</b> Die besten 4 kommen weiter: 1. gegen 4. und 2. gegen 3.
+        Bei Unentschieden entscheidet Elfmeterschießen.</li>`}
       <li><b>Finale:</b> Die beiden Halbfinal-Sieger spielen um den Titel.</li>
     </ol>
     ${numbers}`;
@@ -116,7 +120,7 @@ export function renderStandings(players, matches) {
       ${rows
         .map(
           (r) => `
-        <tr class="${r.rank <= 4 ? 'top4' : ''} ${r.rank === 4 ? 'cut' : ''}">
+        <tr class="${r.rank <= KO_TEAMS ? 'top4' : ''} ${r.rank === KO_TEAMS ? 'cut' : ''}">
           <td>${r.rank}</td>
           <td class="left">${nameCell(r)}${r.lotUsed ? ' <span class="lot" title="Gleichstand, Los entscheidet">Los</span>' : ''}</td>
           <td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td>
@@ -128,19 +132,20 @@ export function renderStandings(players, matches) {
         .join('')}
       </tbody>
     </table></div>
-    <p class="muted small">Grün = Platz 1 bis 4, diese Spieler kommen ins Halbfinale.
+    <p class="muted small">Grün = Platz 1 bis ${KO_TEAMS}, diese Spieler kommen ins ${KO_TEAMS === 8 ? 'Viertelfinale' : 'Halbfinale'}.
     ${anyLot ? 'Los = Gleichstand nach allen Kriterien, das Los hat entschieden.' : ''}</p>`;
 }
 
-/** Halbfinale und Finale. Ohne K.-o.-Spiele: Platzhalter "1. Platz" usw. */
+/** Finalrunde (Viertelfinale), Halbfinale, Finale. Ohne K.-o.-Spiele: Platzhalter "1. Platz" usw. */
 export function renderBracket(players, matches, options = {}) {
   const byId = playerMap(players);
-  const sf = matches.filter((m) => m.stage === 'sf').sort((a, b) => a.slot - b.slot);
+  const get = (stage) => matches.filter((m) => m.stage === stage).sort((a, b) => a.slot - b.slot);
+  const qf = get('qf');
+  const sf = get('sf');
   const final = matches.find((m) => m.stage === 'final');
-  const placeholder = [
-    ['1. Platz', '4. Platz'],
-    ['2. Platz', '3. Platz'],
-  ];
+  const started = sf.length > 0;
+  const withQf = qf.length > 0 || (!started && KO_TEAMS === 8);
+
   const box = (title, m, ph) => `
     <div class="ko">
       <h3>${title}</h3>
@@ -151,16 +156,30 @@ export function renderBracket(players, matches, options = {}) {
       </div>
     </div>`;
   const champion = final && final.winner_id ? byId.get(final.winner_id) : null;
+  const qfPh = [['1. Platz', '8. Platz'], ['4. Platz', '5. Platz'], ['2. Platz', '7. Platz'], ['3. Platz', '6. Platz']];
+  const sfPh = withQf
+    ? [['Sieger VF 1', 'Sieger VF 2'], ['Sieger VF 3', 'Sieger VF 4']]
+    : [['1. Platz', '4. Platz'], ['2. Platz', '3. Platz']];
   return `
     ${champion ? `<div class="champion">🏆<div><small>Turniersieger</small><b>${esc(champion.name)}</b><span>${esc(champion.team)}</span></div></div>` : ''}
     <div class="bracket">
-      ${box('Halbfinale 1', sf[0], placeholder[0])}
-      ${box('Halbfinale 2', sf[1], placeholder[1])}
+      ${withQf ? qfPh.map((ph, i) => box(`Viertelfinale ${i + 1}`, qf[i], ph)).join('') : ''}
+      ${box('Halbfinale 1', sf[0], sfPh[0])}
+      ${box('Halbfinale 2', sf[1], sfPh[1])}
       ${box('Finale', final, ['Sieger HF 1', 'Sieger HF 2'])}
     </div>`;
 }
 
-const STAGE_LABEL = { sf: (m) => `Halbfinale ${m.slot}`, final: () => 'Finale' };
+/** Platzhalter für noch offene Gegner in K.-o.-Spielen. */
+function koPlaceholder(m, side) {
+  if (m.stage === 'sf') {
+    const base = m.slot === 1 ? 1 : 3;
+    return `Sieger VF ${base + (side === 'home' ? 0 : 1)}`;
+  }
+  return side === 'home' ? 'Sieger HF 1' : 'Sieger HF 2';
+}
+
+const STAGE_LABEL = { qf: (m) => `Viertelfinale ${m.slot}`, sf: (m) => `Halbfinale ${m.slot}`, final: () => 'Finale' };
 
 /**
  * "Jetzt dran" und "Als Nächstes".
@@ -178,7 +197,7 @@ export function renderNowNext(players, matches, settings, options = {}) {
   }
   if (!current.length) {
     if (phase === 'league') {
-      return '<div class="now-empty">Ligaphase beendet!<br><small>Gleich geht es mit dem Halbfinale weiter.</small></div>';
+      return '<div class="now-empty">Ligaphase beendet!<br><small>Gleich geht es mit der Finalrunde weiter.</small></div>';
     }
     return '<div class="now-empty">Alle Spiele gespielt 🏆</div>';
   }
@@ -210,9 +229,9 @@ export function renderNowNext(players, matches, settings, options = {}) {
           ${options.big ? `<span class="timer" data-started="${m.started_at || ''}" data-minutes="${settings.match_minutes || 5}"></span>` : ''}
         </div>
         <div class="now-match">
-          <div class="np home">${person(m.home_id, 'Sieger HF 1')}</div>
+          <div class="np home">${person(m.home_id, koPlaceholder(m, 'home'))}</div>
           <div class="vs">VS</div>
-          <div class="np away">${person(m.away_id, 'Sieger HF 2')}</div>
+          <div class="np away">${person(m.away_id, koPlaceholder(m, 'away'))}</div>
         </div>
         ${options.controls ? options.controls(m) : ''}
       </div>`,

@@ -7,3 +7,6 @@ export const TOURNAMENT_NAME = 'FIFA-Weihnachtsturnier';
 
 // Namen der Spielorte bei 2 Konsolen (bei 1 Konsole steht dort einfach "Konsole").
 export const STATION_NAMES = ['Beamer', 'Fernseher'];
+
+// Wie viele Spieler aus der Ligaphase in die Finalrunde kommen: 4 (Halbfinale) oder 8 (Viertelfinale).
+export const KO_TEAMS = 8;

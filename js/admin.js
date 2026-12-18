@@ -1,5 +1,6 @@
 import { loadState, rpc } from './api.js';
 import { ALL_TEAMS } from './teams.js';
+import { KO_TEAMS } from './config.js';
 import { drawSchedule, formatFor } from './schedule.js';
 import { computeStandings, leagueFinished } from './standings.js';
 import {
@@ -397,31 +398,35 @@ function renderKo() {
   }
   if (phase === 'league') {
     const finished = leagueFinished(matches);
-    const top = computeStandings(players, matches).slice(0, 4);
+    const size = Math.min(KO_TEAMS, players.length >= 8 ? 8 : 4);
+    const top = computeStandings(players, matches).slice(0, size);
+    const pairs = size === 8 ? [[1, 8], [4, 5], [2, 7], [3, 6]] : [[1, 4], [2, 3]];
+    const koName = size === 8 ? 'Viertelfinale' : 'Halbfinale';
     card.innerHTML = `<h2>Finalrunde</h2>
       ${finished
-        ? `<p>Ligaphase fertig. Halbfinale:</p>
-           <p><b>HF 1:</b> ${esc(top[0].name)} (1.) gegen ${esc(top[3].name)} (4.)<br>
-              <b>HF 2:</b> ${esc(top[1].name)} (2.) gegen ${esc(top[2].name)} (3.)</p>
-           <button class="btn" id="start-ko">Halbfinale starten</button>`
+        ? `<p>Ligaphase fertig. ${koName}:</p>
+           <p>${pairs.map(([a, b], i) => `<b>${size === 8 ? 'VF' : 'HF'} ${i + 1}:</b> ${esc(top[a - 1].name)} (${a}.) gegen ${esc(top[b - 1].name)} (${b}.)`).join('<br>')}</p>
+           <button class="btn" id="start-ko">${koName} starten</button>`
         : `<p class="muted">Erst alle Ligaspiele eintragen (${matches.filter((m) => m.stage === 'league' && m.home_goals == null).length} offen).</p>`}
       ${renderBracket(players, matches)}`;
     $('start-ko')?.addEventListener('click', async () => {
-      if (!confirm('Halbfinale starten? Danach sind die Liga-Ergebnisse gesperrt.')) return;
-      await act('turnier_admin_start_knockout', { p_seeds: top.map((r) => r.id) }, 'Halbfinale gestartet!');
+      if (!confirm(`${koName} starten? Danach sind die Liga-Ergebnisse gesperrt.`)) return;
+      await act('turnier_admin_start_knockout', { p_seeds: top.map((r) => r.id) }, `${koName} gestartet!`);
     });
     return;
   }
 
-  const finalPlayed = matches.some((m) => m.stage === 'final' && m.home_goals != null);
+  // Gesperrt, sobald das Folgespiel ein Ergebnis hat.
+  const played = (stage, slot) => matches.some((x) => x.stage === stage && (slot == null || x.slot === slot) && x.home_goals != null);
+  const isKoLocked = (m) => (m.stage === 'qf' && played('sf', m.slot <= 2 ? 1 : 2)) || (m.stage === 'sf' && played('final'));
   card.innerHTML = `<h2>Finalrunde</h2>
     <p class="muted small">Bei Unentschieden zusätzlich den Sieger im Elfmeterschießen auswählen.</p>
     ${renderBracket(players, matches, {
-      resultForm: (m) => resultForm(m, { ko: true, locked: m.stage === 'sf' && finalPlayed }),
+      resultForm: (m) => resultForm(m, { ko: true, locked: isKoLocked(m) }),
     })}
     <button class="btn danger" id="reset-ko" style="margin-top:20px">Finalrunde zurücksetzen</button>`;
   $('reset-ko').addEventListener('click', async () => {
-    if (!confirm('Halbfinale und Finale inkl. Ergebnissen löschen und zurück zur Ligaphase?')) return;
+    if (!confirm('Komplette Finalrunde inkl. Ergebnissen löschen und zurück zur Ligaphase?')) return;
     await act('turnier_admin_reset_knockout', {}, 'Finalrunde zurückgesetzt.');
   });
 }

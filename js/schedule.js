@@ -130,12 +130,12 @@ function orderForPlay(matches, rounds, rand) {
 }
 
 /**
- * Feste Spielreihenfolge für den Turniertag: Liga (Spieltag, Spiel), dann Halbfinale 1, 2, Finale.
+ * Feste Spielreihenfolge für den Turniertag: Liga (Spieltag, Spiel), dann Viertelfinale 1-4, Halbfinale 1, 2, Finale.
  * Bei 2 Konsolen: ungerade Spielnummern auf Konsole 1, gerade auf Konsole 2.
  * @returns Spiele mit `no` (Spielnummer) und `station` (1 oder 2)
  */
 export function playOrder(matches, stations = 1) {
-  const rank = { league: 0, sf: 1, final: 2 };
+  const rank = { league: 0, qf: 1, sf: 2, final: 3 };
   return matches
     .slice()
     .sort((a, b) => rank[a.stage] - rank[b.stage] || a.round - b.round || a.slot - b.slot)
